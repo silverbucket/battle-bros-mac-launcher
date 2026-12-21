@@ -2,7 +2,7 @@
 
 ## If macOS blocks the launcher
 
-The launcher is an unsigned shell script. If you trust the download, open
+BBLauncher is signed locally and has no Apple notarization. If you trust the download, open
 System Settings → Privacy & Security after trying to open it and choose
 **Open Anyway** for this file. Keep your system-wide security settings enabled.
 
@@ -16,7 +16,7 @@ To specify a bottle and custom C drive library, open Terminal in the
 folder containing the launcher and run
 
 ```sh
-bash "Play Battle Brothers.command" --bottle "My Games" \
+/usr/bin/python3 -I BBLauncher.app/Contents/Resources/bb.py --bottle "My Games" \
   --game "Games/steamapps/common/Battle Brothers/win32/BattleBrothers.exe"
 ```
 
@@ -44,7 +44,7 @@ printed driver hash, CrossOver version, Mac model and game version. Do not
 replace the expected hash to bypass the check. A new build needs independent
 validation of the instruction locations and a launch test.
 
-If the game stalls, check the last entries in
+For startup errors, check `~/Library/Logs/BBLauncher.log`. If the game stalls, check
 `~/Documents/Battle Brothers/log.html`. A successful startup passes
 “Finished setting video mode” and lists an Apple renderer. Avoid posting
 personal paths or full logs publicly. For display issues, try a windowed
@@ -55,7 +55,7 @@ resolution in the game's video options.
 Quit the game. In Finder use Go → Go to Folder and enter
 `~/Library/Application Support/Battle Brothers Launcher`. Move that folder
 to the Trash to clear the private runtime. Run the launcher again to rebuild,
-or delete the launcher file to uninstall. No registry rollback
+or delete BBLauncher.app to uninstall. No registry rollback
 or Steam file verification is required.
 
 ## How it works and credits
@@ -75,4 +75,4 @@ library. Never upload the generated runtime, game files, logs or saves.
 
 Run the offline tests with `/usr/bin/python3 -m unittest -v`.
 
-Build the single-file release from the repository with `bash package.sh`.
+Build BBLauncher.zip from the repository with `bash package.sh`.

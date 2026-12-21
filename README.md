@@ -4,13 +4,15 @@ Play the Steam edition of Battle Brothers on Apple Silicon with CrossOver.
 This launcher fixes the OpenGL 3.3 startup error using a separate copy of
 CrossOver’s runtime. Your installed CrossOver app stays untouched.
 
-**[Download the launcher for Mac](https://github.com/silverbucket/battle-bros-mac-launcher/releases/download/v0.1.0/Battle-Brothers-Launcher.zip)**
+**[Download the launcher for Mac](https://github.com/silverbucket/battle-bros-mac-launcher/releases/download/v0.2.0/BBLauncher.zip)**
 
-1. Open Steam in CrossOver and make sure Battle Brothers is installed.
-2. Unzip the download and double-click **Play Battle Brothers.command**.
-3. If Apple prompts you to install Command Line Tools, install them and double-click again.
+1. Unzip the download and drag **BBLauncher** into Applications.
+2. Open Steam in CrossOver with Battle Brothers installed.
+3. Press **⌘ Space**, type **BBLauncher**, and press Return.
 
-Use the launcher each time you play. Leave Terminal open while the game runs.
+Use **BBLauncher** each time. Steam’s Play button and the “Battle Brothers”
+shortcut both skip the fix. If Apple prompts you to install Command Line Tools,
+finish installing them and open BBLauncher again.
 
 **Preview** · Tested on an M4 Pro with CrossOver 26.3. Only the tested driver
 build is supported. [Troubleshooting and removal](DETAILS.md)

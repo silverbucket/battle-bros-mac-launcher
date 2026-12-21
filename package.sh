@@ -1,16 +1,15 @@
 #!/bin/bash
-# Embed the Python entry point so players can move the launcher anywhere.
 set -eu
 cd "$(dirname "$0")"
-file="Play Battle Brothers.command"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-{
-    sed '/^exec /,$d' "$file"
-    echo "exec /usr/bin/python3 -I - \"\$@\" <<'PYTHON_SOURCE'"
-    cat bb.py
-    echo PYTHON_SOURCE
-} > "$tmp/$file"
-chmod 755 "$tmp/$file"
-/usr/bin/zip -jq "$tmp/launcher.zip" "$tmp/$file"
-mv "$tmp/launcher.zip" Battle-Brothers-Launcher.zip
+app="$tmp/BBLauncher.app"
+/usr/bin/osacompile -o "$app" BBLauncher.applescript
+/usr/bin/plutil -replace CFBundleIdentifier -string net.silverbucket.bblauncher "$app/Contents/Info.plist"
+/usr/bin/plutil -replace CFBundleShortVersionString -string 0.2.0 "$app/Contents/Info.plist"
+/usr/bin/plutil -replace CFBundleVersion -string 2 "$app/Contents/Info.plist"
+cp bb.py launch.sh "$app/Contents/Resources/"
+/usr/bin/codesign --force --sign - "$app"
+/usr/bin/codesign --verify --strict "$app"
+/usr/bin/ditto -c -k --keepParent "$app" "$tmp/BBLauncher.zip"
+mv "$tmp/BBLauncher.zip" BBLauncher.zip
