@@ -29,6 +29,20 @@ class LauncherTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "OpenGL source"):
             bb.facade()
 
+    def test_discovery(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(bb, "SUPPORT", Path(tmp)):
+            with self.assertRaisesRegex(ValueError, "Install Battle Brothers"):
+                bb.find_bottle(bb.GAME)
+            for name in ["My Games", "Other", "Steam"]:
+                game = Path(tmp) / "CrossOver/Bottles" / name / "drive_c" / bb.GAME
+                game.parent.mkdir(parents=True)
+                game.touch()
+                if name == "Other":
+                    with self.assertRaisesRegex(ValueError, "Choose a bottle"):
+                        bb.find_bottle(bb.GAME)
+                else:
+                    self.assertEqual(bb.find_bottle(bb.GAME), name)
+
     def test_launch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

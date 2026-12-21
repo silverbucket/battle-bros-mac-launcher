@@ -82,19 +82,38 @@ def prepare(root, target):
         stage.rename(target)
 
 
+def find_bottle(game):
+    bottles = SUPPORT / "CrossOver/Bottles"
+    matches = sorted(b.name for b in bottles.glob("*") if (b / "drive_c" / game).is_file())
+    if not matches:
+        raise ValueError("Install Battle Brothers in Steam through CrossOver, then try again.")
+    if "Steam" in matches:
+        return "Steam"
+    if len(matches) > 1:
+        raise ValueError("Choose a bottle with --bottle. Found " + ", ".join(matches))
+    return matches[0]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="check the installation offline")
     mode.add_argument("--prepare", action="store_true", help="build without starting the game")
-    parser.add_argument("--app", type=Path, default=Path("/Applications/CrossOver.app"))
-    parser.add_argument("--bottle", default="Steam")
+    parser.add_argument("--app", type=Path)
+    parser.add_argument("--bottle")
     parser.add_argument("--game", type=Path, default=GAME, help="path relative to drive_c")
     args = parser.parse_args()
-    if not args.bottle or Path(args.bottle).name != args.bottle or args.bottle == "..":
-        parser.error("Use a bottle name")
     if args.game.is_absolute() or ".." in args.game.parts or args.game.name.lower() != "battlebrothers.exe":
         parser.error("Use the path to BattleBrothers.exe relative to drive_c")
+    if args.app is None:
+        apps = [Path("/Applications/CrossOver.app"), Path.home() / "Applications/CrossOver.app"]
+        args.app = next((app for app in apps if app.is_dir()), None)
+        if args.app is None:
+            raise ValueError("Could not find CrossOver in Applications.")
+    if args.bottle is None:
+        args.bottle = find_bottle(args.game)
+    if not args.bottle or Path(args.bottle).name != args.bottle or args.bottle == "..":
+        parser.error("Use a bottle name")
     game = SUPPORT / "CrossOver/Bottles" / args.bottle / "drive_c" / args.game
     if not game.is_file():
         raise ValueError(f"Game missing at {game}. Check --bottle and --game.")
@@ -108,7 +127,7 @@ def main():
     key = hashlib.sha256(info + DRIVER_SHA.encode() + SOURCE_SHA.encode()).hexdigest()[:16]
     target = CACHE / ("runtime-v1-" + key)
     prepare(root, target)
-    print("Runtime ready at", target, flush=True)
+    print("Ready to play." if args.prepare else "Starting Battle Brothers…", flush=True)
     if not args.prepare:
         command = [target / "bin/wine", "--bottle", args.bottle, "--no-update",
                    "--env", "SteamAppId=365360", "C:\\" + str(args.game).replace("/", "\\")]
